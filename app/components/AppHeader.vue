@@ -45,7 +45,6 @@
         </v-btn>
 
         <v-btn
-          
           to="/orders"
           text
           active-class="custom-active"
@@ -71,7 +70,7 @@
 
       <div class="d-flex align-center ml-auto">
         <template>
-          <template>
+          <template v-if="user">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
@@ -81,7 +80,8 @@
                   v-on="on"
                   class="mx-1"
                 >
-                  <svg-icon type="mdi" :path="mdiHistory" size="24" />
+                  <!-- <svg-icon type="mdi" :path="mdiHistory" size="24" /> -->
+                  <v-icon left>mdi-history</v-icon>
                 </v-btn>
               </template>
               <span>Lịch sử đơn hàng</span>
@@ -108,14 +108,9 @@
                     class="mr-2"
                     style="border: 2px solid #fff"
                   >
-                    <v-img
-                      :src="DefaultImage"
-                      alt="User Avatar"
-                    ></v-img>
+                    <v-img :src="DefaultImage" alt="User Avatar"></v-img>
                   </v-avatar>
-                  <span class="font-weight-medium">{{
-                    "User"
-                  }}</span>
+                  <span class="font-weight-medium">{{ "User" }}</span>
                 </v-btn>
               </template>
 
@@ -130,7 +125,6 @@
             </v-menu>
           </template>
           <v-btn
-           
             to="/login"
             outlined
             color="white"
@@ -147,26 +141,23 @@
 </template>
 
 <script setup>
+import { useAuthStore } from "@/stores/auth"; // store chứa thông tin user
+import { watch, computed } from "vue";
 import DefaultImage from "@/assets/images/default-avatar.png";
 
-// Import các icon bạn cần dùng
-import {
-  mdiStore,
-  mdiHome,
-  mdiPackageVariant,
-  mdiAccountGroup,
-  mdiReceiptClockOutline,
-  mdiChartLine,
-  mdiHistory,
-  mdiCart,
-  mdiAccount,
-  mdiLogout,
-} from "@mdi/js";
+import { mdiHistory, mdiCart, mdiAccount, mdiLogout } from "@mdi/js";
+
+const authStore = useAuthStore();
+
+const user = computed(() => authStore.user);
+watch(user, (val) => {
+  console.log("User updated:", val); // sẽ log user sau khi fetch xong
+});
 
 const logout = async () => {
   try {
-    // await auth.logout();
-    router.push("/login");
+    await authStore.logout(); // gọi action logout trong store
+    navigateTo("/login");
   } catch (error) {
     console.error("Logout error:", error);
   }

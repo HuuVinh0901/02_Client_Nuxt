@@ -72,7 +72,7 @@ const handleLogin = async () => {
       email: email.value,
       password: password.value,
     });
-    router.push("/");
+    return navigateTo("/");
   } catch (err) {
     alert(
       "Đăng nhập thất bại: " + (err.response?.data?.message || err.message)
