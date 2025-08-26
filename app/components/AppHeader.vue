@@ -5,7 +5,7 @@
         to="/"
         class="text-decoration-none d-flex align-center text-white pa-3"
       >
-        <svg-icon type="mdi" :path="mdiStore" size="28" class="mr-2" />
+        <v-icon size="28" class="mr-2">mdi-store</v-icon>
         <span class="font-weight-bold">MyShop</span>
       </router-link>
 
@@ -17,7 +17,7 @@
           active-class="custom-active"
           class="text-white"
         >
-          <svg-icon type="mdi" :path="mdiHome" class="mr-2 text-white" />
+          <v-icon class="mr-2">mdi-home</v-icon>
           Trang chủ
         </v-btn>
 
@@ -27,20 +27,12 @@
           active-class="custom-active"
           class="text-white"
         >
-          <svg-icon
-            type="mdi"
-            :path="mdiPackageVariant"
-            class="mr-2 text-white"
-          />
+          <v-icon class="mr-2">mdi-package-variant</v-icon>
           Sản phẩm
         </v-btn>
 
         <v-btn to="/users" text active-class="custom-active" class="text-white">
-          <svg-icon
-            type="mdi"
-            :path="mdiAccountGroup"
-            class="mr-2 text-white"
-          />
+          <v-icon class="mr-2">mdi-account-group</v-icon>
           Tài khoản
         </v-btn>
 
@@ -50,117 +42,88 @@
           active-class="custom-active"
           class="text-white"
         >
-          <svg-icon
-            type="mdi"
-            :path="mdiReceiptClockOutline"
-            class="mr-2 text-white"
-          />
+          <v-icon class="mr-2">mdi-receipt-clock-outline</v-icon>
           Đơn hàng
         </v-btn>
-        <v-btn
-          to="/activity-logs"
-          text
-          active-class="custom-active"
-          class="text-white"
-        >
-          <svg-icon type="mdi" :path="mdiChartLine" class="mr-2 text-white" />
+
+        <v-btn to="/logs" text active-class="custom-active" class="text-white">
+          <v-icon class="mr-2">mdi-chart-line</v-icon>
           Nhật ký hoạt động
         </v-btn>
       </div>
 
       <div class="d-flex align-center ml-auto">
-        <template>
-          <template v-if="user">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  to="/my-orders"
-                  v-bind="attrs"
-                  v-on="on"
-                  class="mx-1"
-                >
-                  <!-- <svg-icon type="mdi" :path="mdiHistory" size="24" /> -->
-                  <v-icon left>mdi-history</v-icon>
-                </v-btn>
-              </template>
-              <span>Lịch sử đơn hàng</span>
-            </v-tooltip>
+        <template v-if="isAuthenticated">
+          <v-tooltip bottom>
+            <template v-slot:activator="{ props }">
+              <v-btn icon to="/my-orders" v-bind="props" class="mr-3">
+                <v-icon>mdi-history</v-icon>
+              </v-btn>
+            </template>
+            <span>Lịch sử đơn hàng</span>
+          </v-tooltip>
 
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn icon to="/carts" v-bind="attrs" v-on="on" class="mr-3">
-                  <svg-icon type="mdi" :path="mdiCart" size="24" />
-                </v-btn>
-              </template>
-              <span>Giỏ hàng</span>
-            </v-tooltip>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ props }">
+              <v-btn icon to="/carts" v-bind="props" class="mr-3">
+                <v-icon>mdi-cart</v-icon>
+              </v-btn>
+            </template>
+            <span>Giỏ hàng</span>
+          </v-tooltip>
 
-            <v-menu>
-              <template v-slot:activator="{ props }">
-                <v-btn
-                  v-bind="props"
-                  class="text-none d-flex align-center"
-                  text
-                >
-                  <v-avatar
-                    size="40"
-                    class="mr-2"
-                    style="border: 2px solid #fff"
-                  >
-                    <v-img :src="DefaultImage" alt="User Avatar"></v-img>
-                  </v-avatar>
-                  <span class="font-weight-medium">{{ "User" }}</span>
-                </v-btn>
-              </template>
-
-              <v-list>
-                <v-list-item to="/profile">
-                  <v-list-item-title>Thông tin cá nhân</v-list-item-title>
-                </v-list-item>
-                <v-list-item @click="logout">
-                  <v-list-item-title>Đăng xuất</v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-menu>
-          </template>
-          <v-btn
-            to="/login"
-            outlined
-            color="white"
-            class="text-none font-weight-bold"
-            large
-          >
-            <svg-icon type="mdi" :path="mdiAccount" class="mr-2" />
-            Đăng nhập
-          </v-btn>
+          <v-menu>
+            <template v-slot:activator="{ props }">
+              <v-btn v-bind="props" class="text-none d-flex align-center" text>
+                <v-avatar size="40" class="mr-2" style="border: 2px solid #fff">
+                  <v-img
+                    :src="user?.avatar || DefaultImage"
+                    alt="User Avatar"
+                  />
+                </v-avatar>
+                <span class="font-weight-medium">{{
+                  user?.name || "User"
+                }}</span>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item to="/profile">
+                <v-list-item-title>Thông tin cá nhân</v-list-item-title>
+              </v-list-item>
+              <v-list-item @click="logout">
+                <v-list-item-title>Đăng xuất</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
         </template>
+
+        <v-btn
+          v-else
+          to="/login"
+          outlined
+          color="white"
+          class="text-none font-weight-bold"
+          large
+        >
+          <v-icon class="mr-2">mdi-account</v-icon>
+          Đăng nhập
+        </v-btn>
       </div>
     </v-container>
   </v-app-bar>
 </template>
 
-<script setup>
-import { useAuthStore } from "@/stores/auth"; // store chứa thông tin user
-import { watch, computed } from "vue";
+<script setup lang="ts">
+import { useAuthStore } from "@/stores/auth";
+import { mdiAccount } from "@mdi/js";
+import { computed } from "vue";
 import DefaultImage from "@/assets/images/default-avatar.png";
-
-import { mdiHistory, mdiCart, mdiAccount, mdiLogout } from "@mdi/js";
-
 const authStore = useAuthStore();
-
 const user = computed(() => authStore.user);
-watch(user, (val) => {
-  console.log("User updated:", val); // sẽ log user sau khi fetch xong
-});
+const isAuthenticated = computed(() => authStore.isAuthenticated);
 
 const logout = async () => {
-  try {
-    await authStore.logout(); // gọi action logout trong store
-    navigateTo("/login");
-  } catch (error) {
-    console.error("Logout error:", error);
-  }
+  await authStore.logout();
 };
 </script>
 

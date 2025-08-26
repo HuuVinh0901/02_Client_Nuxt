@@ -6,12 +6,13 @@
           Thêm người dùng mới
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <svg-icon
-          type="mdi"
-          :path="mdiClose"
+        <v-icon
+          size="24"
           class="cursor-pointer text-gray-600 hover:text-red-500 transition mr-3"
           @click="closeModal"
-        />
+        >
+          mdi-close
+        </v-icon>
       </v-toolbar>
 
       <v-divider></v-divider>
@@ -115,7 +116,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { mdiClose } from "@mdi/js";
-import SvgIcon from "@jamescoyle/vue-icon";
 
 const props = defineProps({
   form: { type: Object, required: true },
@@ -135,8 +135,10 @@ const nameRules = [
   (value) => {
     if (!value) return "Tên người dùng là bắt buộc";
     if (value.length < 2) return "Tên người dùng phải có ít nhất 2 ký tự";
-    if (value.length > 50) return "Tên người dùng không được vượt quá 100 ký tự";
-    if (!/^[a-zA-ZÀ-ỹ\s]+$/.test(value)) return "Tên chỉ được chứa chữ cái và khoảng trắng";
+    if (value.length > 50)
+      return "Tên người dùng không được vượt quá 100 ký tự";
+    if (!/^[a-zA-ZÀ-ỹ\s]+$/.test(value))
+      return "Tên chỉ được chứa chữ cái và khoảng trắng";
     return true;
   },
 ];
@@ -146,7 +148,8 @@ const usernameRules = [
     if (!value) return "Tên đăng nhập là bắt buộc";
     if (value.length < 3) return "Tên đăng nhập phải có ít nhất 3 ký tự";
     if (value.length > 20) return "Tên đăng nhập không được vượt quá 20s ký tự";
-    if (!/^[a-zA-Z0-9._-]+$/.test(value)) return "Tên đăng nhập chỉ được chứa chữ cái, số, dấu chấm, gạch dưới và gạch ngang";
+    if (!/^[a-zA-Z0-9._-]+$/.test(value))
+      return "Tên đăng nhập chỉ được chứa chữ cái, số, dấu chấm, gạch dưới và gạch ngang";
     return true;
   },
 ];
@@ -190,11 +193,11 @@ const isFormValid = computed(() => {
     props.form.email &&
     props.form.password &&
     props.form.role_id &&
-    nameRules.every(rule => rule(props.form.name) === true) &&
-    usernameRules.every(rule => rule(props.form.user_name) === true) &&
-    emailRules.every(rule => rule(props.form.email) === true) &&
-    passwordRules.every(rule => rule(props.form.password) === true) &&
-    roleRules.every(rule => rule(props.form.role_id) === true)
+    nameRules.every((rule) => rule(props.form.name) === true) &&
+    usernameRules.every((rule) => rule(props.form.user_name) === true) &&
+    emailRules.every((rule) => rule(props.form.email) === true) &&
+    passwordRules.every((rule) => rule(props.form.password) === true) &&
+    roleRules.every((rule) => rule(props.form.role_id) === true)
   );
 });
 
@@ -204,35 +207,45 @@ const validateForm = () => {
   let hasError = false;
 
   // Validate name
-  const nameValidation = nameRules.find(rule => rule(props.form.name) !== true);
+  const nameValidation = nameRules.find(
+    (rule) => rule(props.form.name) !== true
+  );
   if (nameValidation) {
     localErrors.value.name = nameValidation(props.form.name);
     hasError = true;
   }
 
   // Validate username
-  const usernameValidation = usernameRules.find(rule => rule(props.form.user_name) !== true);
+  const usernameValidation = usernameRules.find(
+    (rule) => rule(props.form.user_name) !== true
+  );
   if (usernameValidation) {
     localErrors.value.user_name = usernameValidation(props.form.user_name);
     hasError = true;
   }
 
   // Validate email
-  const emailValidation = emailRules.find(rule => rule(props.form.email) !== true);
+  const emailValidation = emailRules.find(
+    (rule) => rule(props.form.email) !== true
+  );
   if (emailValidation) {
     localErrors.value.email = emailValidation(props.form.email);
     hasError = true;
   }
 
   // Validate password
-  const passwordValidation = passwordRules.find(rule => rule(props.form.password) !== true);
+  const passwordValidation = passwordRules.find(
+    (rule) => rule(props.form.password) !== true
+  );
   if (passwordValidation) {
     localErrors.value.password = passwordValidation(props.form.password);
     hasError = true;
   }
 
   // Validate role
-  const roleValidation = roleRules.find(rule => rule(props.form.role_id) !== true);
+  const roleValidation = roleRules.find(
+    (rule) => rule(props.form.role_id) !== true
+  );
   if (roleValidation) {
     localErrors.value.role_id = roleValidation(props.form.role_id);
     hasError = true;
@@ -253,16 +266,23 @@ const closeModal = () => {
 };
 
 // Watch for form changes to clear local errors
-watch(() => props.form, () => {
-  localErrors.value = {};
-}, { deep: true });
+watch(
+  () => props.form,
+  () => {
+    localErrors.value = {};
+  },
+  { deep: true }
+);
 
 // Clear local errors when modal opens
-watch(() => props.modelValue, (newVal) => {
-  if (newVal) {
-    localErrors.value = {};
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    if (newVal) {
+      localErrors.value = {};
+    }
   }
-});
+);
 </script>
 
 <style scoped>

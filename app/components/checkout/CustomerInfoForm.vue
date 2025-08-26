@@ -1,6 +1,6 @@
 <template>
   <v-card class="checkout-card elevation-6 rounded-xl">
-    <v-card-title class="pa-4 bg-primary text-white text-h6 font-weight-bold">
+    <v-card-title class="panel pa-4 text-white text-h6 font-weight-bold">
       Thông tin khách hàng
     </v-card-title>
     <v-card-text class="pa-6">
@@ -78,3 +78,8 @@ defineExpose({
   validateForm
 });
 </script>
+<style scoped>
+.panel{
+  background: linear-gradient(90deg, #4a90e2, #7b2cbf) !important;
+}
+</style>

@@ -98,7 +98,7 @@
             <tr v-for="item in selectedOrder.order_details" :key="item.id">
               <td class="text-center">
                 <v-img
-                  :src="storageUrl + item.product?.image"
+                  :src="config.public.imageStorage + item.product?.image"
                   alt="Ảnh sản phẩm"
                   width="50"
                   height="50"
@@ -158,7 +158,7 @@ const closeModal = () => {
   emit("update:modelValue", false);
 };
 
-const storageUrl = import.meta.env.VITE_STORAGE_URL;
+const config= useRuntimeConfig()
 
 const getStatusColor = (status) => {
   switch (status?.toLowerCase()) {

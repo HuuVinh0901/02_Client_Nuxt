@@ -96,8 +96,12 @@
 </template>
 
 <script setup>
+definePageMeta({
+  // middleware: "auth",
+  requiresAuth: true,
+});
 import { ref, computed, onMounted, watch } from "vue";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/stores/auth";
 import {
   getUsers,
   getUserDetail,
@@ -106,10 +110,10 @@ import {
   getTopBuyersByQuantity,
   getTopBuyersBySpent,
   createUser,
-} from "@/services/userService";
+} from "~/services/userService";
 import { useRoute, useRouter } from "vue-router";
 import { debounce } from "lodash-es";
-import { getAllRole } from "@/services/roleService";
+import { getAllRole } from "~/services/roleService";
 // Import các components đã được chuyển đổi sang Vuetify
 import SuccessModal from "@/components/modal/SuccessModal.vue";
 import ConfirmDeleteModal from "@/components/modal/ConfirmDeleteModal.vue";
@@ -185,8 +189,8 @@ const isDeletingSelf = computed(
 const fetchRoles = async () => {
   try {
     const res = await getAllRole();
-    console.log(res);
-    roles.value = res.data.result;
+    console.log("Role", res);
+    roles.value = res;
   } catch (error) {
     console.error("Lỗi khi lấy danh sách roles:", error);
   }
@@ -210,13 +214,13 @@ const fetchUsers = async () => {
     }
     //Khi có bộ lọc nâng cao sẽ không phân trang nên trả về dữ liệu thành mảng
     if (advancedFilter.value) {
-      users.value = res.data.result;
+      users.value = res;
       total.value = users.value.length;
       itemsPerPage.value = total.value;
     } else {
-      users.value = res.data.result.data;
-      total.value = res.data.result.total;
-      itemsPerPage.value = res.data.result.per_page;
+      users.value = res.data;
+      total.value = res.total;
+      itemsPerPage.value = res.per_page;
     }
   } catch (err) {
     console.error(err);
@@ -230,7 +234,7 @@ const fetchUsers = async () => {
 const viewUser = async (user) => {
   try {
     const res = await getUserDetail(user.uuid);
-    selectedUser.value = res.data.result;
+    selectedUser.value = res;
     userDetailModalVisible.value = true;
   } catch (error) {
     console.error(error);
@@ -291,7 +295,8 @@ const submitAddUser = async () => {
     addUserloading.value = false;
   }
 };
-const openEditDialog = (user) => {
+const openEditDialog = async (user) => {
+  await fetchRoles();
   editUserData.value = {
     uuid: user.uuid,
     name: user.name,
@@ -299,7 +304,6 @@ const openEditDialog = (user) => {
     email: user.email,
     role_id: user.role,
   };
-  console.log(editUserData.value);
   userEditModalVisible.value = true;
 };
 
@@ -352,6 +356,7 @@ const confirmDeleteUser = async () => {
     }
   } catch (error) {
     console.error("Lỗi khi xóa user:", error);
+    fetchUsers();
     errorTitle.value = "Lỗi xóa người dùng";
     errorMessage.value = "Xóa người dùng thất bại. Vui lòng thử lại.";
     errorModalVisible.value = true;

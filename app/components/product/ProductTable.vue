@@ -1,99 +1,170 @@
 <template>
-  <div class="product-table-wrapper">
-    <v-card class="elevation-4">
-      <v-table v-if="products.length > 0 && !loading" hover>
-        <thead class="bg-blue-grey-lighten-5">
-          <tr>
-            <th class="text-left text-uppercase font-weight-bold">STT</th>
-            <th class="text-left text-uppercase font-weight-bold">Danh mục</th>
-            <th class="text-left text-uppercase font-weight-bold">Tên sản phẩm</th>
-            <th class="text-left text-uppercase font-weight-bold">Giá</th>
-            <th class="text-left text-uppercase font-weight-bold">Số lượng trong kho</th>
-            <th
-              v-if="renderedFilter === 'topSelling' || renderedFilter === 'leastSelling'"
-              class="text-left text-uppercase font-weight-bold"
+  <div class="mt-4">
+    <!-- Loading State -->
+    <div v-if="loading" class="d-flex justify-center align-center py-12">
+      <v-progress-circular
+        indeterminate
+        color="primary"
+        size="64"
+      ></v-progress-circular>
+    </div>
+
+    <!-- No Products Found -->
+    <div v-else-if="products.length === 0" class="text-center py-12">
+      <v-icon size="80" color="grey-lighten-1" class="mb-4"
+        >mdi-package-variant</v-icon
+      >
+      <h3 class="text-h6 text-medium-emphasis mb-2">
+        Không tìm thấy sản phẩm nào
+      </h3>
+    </div>
+
+    <!-- Product Cards Grid -->
+    <v-row v-else>
+      <v-col
+        v-for="(product, index) in products"
+        :key="product.id"
+        cols="12"
+        sm="6"
+        md="4"
+        lg="3"
+      >
+        <v-card class="h-100" elevation="2" hover>
+          <!-- Product Image -->
+          <div
+            class="d-flex align-center justify-center position-relative"
+            style="height: 200px"
+          >
+            <v-img
+              v-if="product.image"
+              :src="`${config.public.imageStorage}/${product.image}`"
+              contain
+              class="w-100 h-100"
             >
-              Số lượng đã bán
-            </th>
-            <th class="text-left text-uppercase font-weight-bold">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(product, index) in products" :key="product.id">
-            <td>{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
-            <td>{{ product.category_name }}</td>
-            <td>{{ product.product_name }}</td>
-            <td>{{ formatVND(product.price) }}</td>
-            <td>{{ product.quantity }}</td>
-            <td
-              v-if="renderedFilter === 'topSelling' || renderedFilter === 'leastSelling'"
+            </v-img>
+
+            
+          </div>
+
+          <v-card-text>
+            <!-- Category -->
+            <v-chip
+              size="x-small"
+              color="blue-grey"
+              variant="tonal"
+              class="mb-2"
             >
-              {{ product.total_sales || 0 }}
-            </td>
-            <td>
-              <div class="d-flex ga-2">
-                <v-tooltip text="Xem chi tiết" location="top">
-                  <template v-slot:activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      icon
-                      size="small"
-                      color="primary"
-                      variant="tonal"
-                      @click="$emit('view-product', product)"
-                    >
-                      <v-icon size="20">mdi-eye-outline</v-icon>
-                    </v-btn>
-                  </template>
-                </v-tooltip>
+              {{ product.category_name }}
+            </v-chip>
 
-                <v-tooltip v-if="canEdit" text="Cập nhật sản phẩm" location="top">
-                  <template v-slot:activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      icon
-                      size="small"
-                      color="warning"
-                      variant="tonal"
-                      @click="$emit('edit-product', product)"
-                    >
-                      <v-icon size="20">mdi-pencil-outline</v-icon>
-                    </v-btn>
-                  </template>
-                </v-tooltip>
+            <!-- Product Name -->
+            <h3
+              class="text-h6 mb-2"
+              style="line-height: 1.3; min-height: 2.6em"
+            >
+              {{ product.product_name }}
+            </h3>
 
-                <v-tooltip v-if="canDelete" text="Xóa sản phẩm" location="top">
-                  <template v-slot:activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      icon
-                      size="small"
-                      color="error"
-                      variant="tonal"
-                      @click="$emit('delete-product', product)"
-                    >
-                      <v-icon size="20">mdi-trash-can-outline</v-icon>
-                    </v-btn>
-                  </template>
-                </v-tooltip>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </v-table>
+            <!-- Price -->
+            <div class="mb-3">
+              <span class="text-h5 font-weight-bold text-primary">
+                {{ formatVND(product.price) }}
+              </span>
+            </div>
 
-      <div v-else-if="loading" class="d-flex justify-center align-center py-5">
-        <v-progress-circular
-          indeterminate
-          color="primary"
-          size="64"
-        ></v-progress-circular>
-      </div>
+            <!-- Stock -->
+            <div class="d-flex align-center mb-2">
+              <v-icon size="16" color="grey-darken-1" class="me-2"
+                >mdi-package-variant</v-icon
+              >
+              <span class="text-body-2">
+                Kho:
+                <strong :class="getStockColorClass(product.quantity)">{{
+                  product.quantity
+                }}</strong>
+              </span>
+            </div>
 
-      <div v-else class="text-center text-medium-emphasis py-3">
-        Không tìm thấy sản phẩm nào.
-      </div>
-    </v-card>
+            <!-- Sales -->
+            <div
+              v-if="
+                renderedFilter === 'topSelling' ||
+                renderedFilter === 'leastSelling'
+              "
+              class="d-flex align-center mb-2"
+            >
+              <v-icon size="16" color="grey-darken-1" class="me-2"
+                >mdi-chart-line</v-icon
+              >
+              <span class="text-body-2">
+                Đã bán:
+                <strong class="text-success">{{
+                  product.total_sales || 0
+                }}</strong>
+              </span>
+            </div>
+          </v-card-text>
+
+          <!-- Actions -->
+          <v-card-actions class="d-flex ga-2">
+            <v-tooltip text="Xem chi tiết" location="top">
+              <template v-slot:activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon
+                  size="small"
+                  color="primary"
+                  variant="tonal"
+                  @click="$emit('view-product', product)"
+                >
+                  <v-icon size="18">mdi-eye-outline</v-icon>
+                </v-btn>
+              </template>
+            </v-tooltip>
+
+            <v-tooltip v-if="canEdit" text="Cập nhật" location="top">
+              <template v-slot:activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon
+                  size="small"
+                  color="warning"
+                  variant="tonal"
+                  @click="$emit('edit-product', product)"
+                >
+                  <v-icon size="18">mdi-pencil-outline</v-icon>
+                </v-btn>
+              </template>
+            </v-tooltip>
+
+            <v-tooltip v-if="canDelete" text="Xóa" location="top">
+              <template v-slot:activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon
+                  size="small"
+                  color="error"
+                  variant="tonal"
+                  @click="$emit('delete-product', product)"
+                >
+                  <v-icon size="18">mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </template>
+            </v-tooltip>
+
+            <v-spacer></v-spacer>
+
+            <!-- <v-btn
+              size="small"
+              color="primary"
+              @click="$emit('view-product', product)"
+            >
+              Chi tiết
+            </v-btn> -->
+          </v-card-actions>
+        </v-card>
+      </v-col>
+    </v-row>
   </div>
 </template>
 
@@ -114,16 +185,17 @@ const props = defineProps({
   isCurrentUser: Function,
   loading: Boolean,
 });
+const config = useRuntimeConfig();
+defineEmits(["view-product", "edit-product", "delete-product"]);
 
-defineEmits([
-  "view-product",
-  "edit-product",
-  "delete-product",
-]);
+// Helper function to determine stock color class
+const getStockColorClass = (quantity) => {
+  if (quantity === 0) return "text-error";
+  if (quantity < 10) return "text-warning";
+  return "text-success";
+};
 </script>
 
 <style scoped>
-.product-table-wrapper {
-  margin-top: 1rem;
-}
+/* Minimal custom CSS - mostly using Vuetify classes */
 </style>

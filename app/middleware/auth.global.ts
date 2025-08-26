@@ -8,11 +8,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return;
   }
 
-  // Nếu có token mà chưa có user → fetch user
-  if (authStore.token && !authStore.user) {
-    await authStore.fetchUser();
-  }
-
   if (to.meta.requiresAuth) {
     if (!authStore.isAuthenticated) {
       return navigateTo("/login");

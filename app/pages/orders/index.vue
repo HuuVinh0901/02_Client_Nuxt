@@ -33,10 +33,14 @@
 </template>
 
 <script setup>
+definePageMeta({
+  // middleware: "auth",
+  requiresAuth: true,
+});
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { debounce } from "lodash-es";
-import { getOrders } from "@/services/orderService";
+import { getOrders } from "~/services/orderService";
 import OrderSearch from "@/components/order/OrderSearch.vue";
 import OrderTable from "@/components/order/OrderTable.vue";
 import OrderPagination from "@/components/order/OrderPagination.vue";
@@ -65,9 +69,10 @@ const fetchOrders = async () => {
       keyword: searchTerm.value,
       page: currentPage.value,
     });
-    orders.value = res.data.result.data;
-    total.value = res.data.result.total;
-    itemsPerPage.value = res.data.result.per_page;
+    console.log(res)
+    orders.value = res.data;
+    total.value = res.total;
+    itemsPerPage.value = res.per_page;
   } catch (error) {
     console.error("Lỗi khi lấy danh sách đơn hàng:", error);
     orders.value = [];

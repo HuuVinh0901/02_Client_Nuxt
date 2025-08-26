@@ -17,7 +17,7 @@ export const useAuthStore = defineStore("auth", () => {
   const tokenExpiresAt = ref<number | null>(null);
 
   // Storage keys
-  const TOKEN_KEY = "encrypted_token";
+  const TOKEN_KEY = "api_token";
   const EXPIRES_KEY = "token_expires_at";
 
   // --- Helpers ---
@@ -35,8 +35,7 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function isTokenExpired() {
-    if (!tokenExpiresAt.value) return true;
-    return Date.now() / 1000 > tokenExpiresAt.value;
+    return !token.value || Date.now() / 1000 > (tokenExpiresAt.value ?? 0);
   }
 
   function getStorage() {
@@ -63,13 +62,13 @@ export const useAuthStore = defineStore("auth", () => {
   async function loginAction(credentials: any) {
     try {
       const res = await login(credentials);
-
-      token.value = encryptData(res.token);
+      token.value = res.token;
       tokenExpiresAt.value = res.expires_at;
 
       const storage = credentials.rememberMe ? localStorage : sessionStorage;
-      storage.setItem(TOKEN_KEY, token.value);
-      storage.setItem(EXPIRES_KEY, tokenExpiresAt.value.toString());
+      //Lưu token đã mã hóa
+      storage.setItem(TOKEN_KEY, encryptData(res.token));
+      storage.setItem(EXPIRES_KEY, (tokenExpiresAt.value ?? 0).toString());
 
       await fetchUser();
     } catch (err) {
@@ -79,13 +78,12 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   async function fetchUser() {
-    isLoading.value = true;
-    console.log("GỌi");
     // Load token từ storage nếu chưa có
     if (!token.value && process.client) {
       const storage = getStorage();
       if (storage) {
         const encryptedToken = storage.getItem(TOKEN_KEY);
+
         token.value = encryptedToken ? decryptData(encryptedToken) : null;
         tokenExpiresAt.value = Number(storage.getItem(EXPIRES_KEY)) || null;
       }
@@ -102,7 +100,6 @@ export const useAuthStore = defineStore("auth", () => {
       const me = await getMe();
       user.value = me;
       isAuthenticated.value = true;
-      console.log("Me loaded:", me);
     } catch (err) {
       console.error("Fetch user error:", err);
       clearAuth();
@@ -149,5 +146,6 @@ export const useAuthStore = defineStore("auth", () => {
       user.value?.permissions?.includes(perm) || false,
     encryptData,
     decryptData,
+    isTokenExpired,
   };
 });

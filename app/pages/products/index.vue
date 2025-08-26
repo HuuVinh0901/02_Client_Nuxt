@@ -95,11 +95,11 @@
       @cancel="confirmDeleteModalVisible = false"
     />
 
-    <!-- <ErrorModal
+    <ErrorModal
       v-model:visible="errorModalVisible"
       :title="errorTitle"
       :message="errorMessage"
-    /> -->
+    />
   </v-container>
 </template>
 
@@ -131,7 +131,7 @@ import AddProductModal from "@/components/product/AddProductModal.vue";
 import EditProductModal from "@/components/product/EditProductModal.vue";
 import ProductDetailModal from "@/components/product/ProductDetailModal.vue";
 import SuccessModal from "@/components/modal/SuccessModal.vue";
-// import ErrorModal from "@/components/modal/ErrorModal.vue";
+import ErrorModal from "@/components/modal/ErrorModal.vue";
 import ConfirmDeleteModal from "@/components/modal/ConfirmDeleteModal.vue";
 import ProductSearch from "@/components/search/ProductSearch.vue";
 import ProductPagination from "@/components/product/ProductPagination.vue";
@@ -347,7 +347,6 @@ const handleEditImageChange = (event) => {
 };
 const viewProduct = async (product) => {
   try {
-    console.log("uuid",product.uuid)
     const res = await getProductDetails(product.uuid);
     selectedProduct.value = res;
     showDetailModal.value = true;
@@ -362,9 +361,11 @@ const openEditModal = async (product) => {
   try {
     const res = await getProductDetails(product.uuid);
     const data = res;
+    console.log("Dữ liệu update",data)
     selectedProduct.value = data;
     editForm.quantity = Number(data.quantity) || 0;
     editForm.price = Number(data.price) || 0;
+    editForm.updated_at=data.updated_at
     editForm.description = data.description || "";
     editForm.image = data.image || defaultImage;
     imagePreview.value = imageUrl.value;
@@ -421,6 +422,7 @@ const saveChanges = async () => {
   formData.append("quantity", editForm.quantity);
   formData.append("price", editForm.price);
   formData.append("description", editForm.description);
+  formData.append("updated_at", editForm.updated_at);
   formData.append("_method", "PUT");
   if (editForm.newImageFile) {
     formData.append("image", editForm.newImageFile);

@@ -38,12 +38,16 @@
 </template>
 
 <script setup>
+definePageMeta({
+  // middleware: "auth",
+  requiresAuth: true,
+});
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import LogTable from "@/components/logs/LogTable.vue";
 import LogPagination from "@/components/logs/LogPagination.vue";
 import LogDetailModal from "@/components/logs/LogDetailModal.vue";
-import { getActivityLog } from "@/services/logService";
+import { getActivityLog } from "~/services/logService";
 
 const route = useRoute();
 const router = useRouter();
@@ -60,8 +64,9 @@ const fetchLogs = async () => {
   loading.value = true;
   try {
     const res = await getActivityLog(currentPage.value);
-    logs.value = res.data.data;
-    meta.value = res.data.meta;
+    console.log(res)
+    logs.value = res.data;
+    meta.value = res.meta;
   } catch (err) {
     console.error("Lỗi khi fetch logs:", err);
     logs.value = [];

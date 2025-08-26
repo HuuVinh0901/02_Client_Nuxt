@@ -29,20 +29,22 @@
           </td>
 
           <td class="text-center">
-            <v-tooltip text="Xem chi tiết" location="top">
-              <template v-slot:activator="{ props }">
-                <v-btn
-                  v-bind="props"
-                  icon
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  @click="$emit('viewOrder', order)"
-                >
-                  <v-icon size="20">mdi-eye-outline</v-icon>
-                </v-btn>
-              </template>
-            </v-tooltip>
+            <div class="d-flex ga-2">
+              <v-tooltip text="Xem chi tiết" location="top">
+                <template v-slot:activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon
+                    size="small"
+                    color="primary"
+                    variant="tonal"
+                    @click="$emit('viewOrder', order)"
+                  >
+                    <v-icon size="20">mdi-eye-outline</v-icon>
+                  </v-btn>
+                </template>
+              </v-tooltip>
+            </div>
           </td>
         </tr>
       </tbody>

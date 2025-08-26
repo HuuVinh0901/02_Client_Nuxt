@@ -1,6 +1,18 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth";
+import type { AxiosInstance } from "axios";
 
+declare module "#app" {
+  interface NuxtApp {
+    $axios: AxiosInstance;
+  }
+}
+
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties {
+    $axios: AxiosInstance;
+  }
+}
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig();
   const instance = axios.create({
@@ -9,23 +21,17 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   // Request interceptor
   instance.interceptors.request.use((cfg) => {
-    const encryptedToken =
-      localStorage.getItem("encrypted_token") ||
-      sessionStorage.getItem("encrypted_token");
-    if (encryptedToken) {
-      try {
-        // Khởi tạo store để gọi hàm giải mã
-        const authStore = useAuthStore();
-        // Giải mã token trước khi gửi đi
-        const decryptedToken = authStore.decryptData(encryptedToken);
+    if (process.client) {
+      const authStore = useAuthStore();
 
-        if (decryptedToken) {
-          cfg.headers.Authorization = `Bearer ${decryptedToken}`;
-        }
-      } catch (e) {
-        console.error("Lỗi giải mã token trong Axios interceptor:", e);
-        // Xóa token lỗi để tránh lặp lại
-        localStorage.removeItem("encrypted_token");
+      // Load token từ storage nếu cần
+      if (!authStore.token) {
+        authStore.fetchUser();
+      }
+
+      // Chỉ set header nếu token hợp lệ
+      if (authStore.token && !authStore.isTokenExpired()) {
+        cfg.headers.Authorization = `Bearer ${authStore.token}`;
       }
     }
     return cfg;
@@ -35,14 +41,25 @@ export default defineNuxtPlugin((nuxtApp) => {
   instance.interceptors.response.use(
     (response) => response,
     async (error) => {
-      if (process.client && error.response && error.response.status === 401) {
-        const authStore = useAuthStore(); 
-        // await authStore.logout();
+      if (process.client && error.response?.status === 401) {
+        const authStore = useAuthStore();
+
+        // Chỉ logout nếu token còn trong store
+        if (authStore.token) {
+          try {
+            await authStore.logout();
+          } catch (e) {
+            console.error("Server logout failed:", e);
+          }
+        }
+
+        // Sau đó mới redirect login
         return navigateTo("/login");
       }
       return Promise.reject(error);
     }
   );
+
   return {
     provide: {
       axios: instance,

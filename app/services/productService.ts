@@ -22,7 +22,7 @@ export const createProduct = async (data: FormData): Promise<Product> => {
 export const updateProduct = async (uuid: string, data: FormData): Promise<Product> => {
   const { $axios } = useNuxtApp();
   const res = await $axios.post(`/products/${uuid}`, data);
-  return res.data.result;
+  return res.data;
 };
 
 export const deleteProduct = async (uuid: string): Promise<void> => {

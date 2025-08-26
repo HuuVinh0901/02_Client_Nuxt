@@ -178,7 +178,7 @@ import { ref, computed, watch } from "vue";
 import { formatVND } from "@/utils/formatCurrency";
 import SuccessModal from "../modal/SuccessModal.vue";
 import ErrorModal from "../modal/ErrorModal.vue";
-import { addCartItem } from "@/services/cartService";
+import { addCartItem } from "~/services/cartService";
 import { useRouter } from "vue-router";
 import { mdiClose, mdiCartPlus, mdiLightningBolt } from "@mdi/js";
 
