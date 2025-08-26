@@ -4,41 +4,66 @@
       <v-card class="pa-8 login-card" elevation="10">
         <div class="text-center mb-8">
           <v-icon size="60" color="#4a90e2">mdi-lock-open-variant</v-icon>
-          <h2 class="display-1 font-weight-bold mt-4 login-title">Đăng Nhập Tài Khoản</h2>
-          <p class="subtitle-1 grey--text text--darken-1 mt-2">Chào mừng bạn quay trở lại!</p>
+          <h2 class="display-1 font-weight-bold mt-4 login-title">
+            Đăng Nhập Tài Khoản
+          </h2>
+          <p class="subtitle-1 grey--text text--darken-1 mt-2">
+            Chào mừng bạn quay trở lại!
+          </p>
         </div>
+        <v-alert
+          v-if="errorMessage.general"
+          type="error"
+          variant="tonal"
+          class="mt-4 mb-4"
+          dismissible
+        >
+          {{ errorMessage.general }}
+        </v-alert>
         <v-form @submit.prevent="handleLogin" ref="loginForm">
+          <!-- Email -->
           <v-text-field
             v-model="email"
             label="Email"
             type="email"
-            required
             outlined
             rounded
             dense
             prepend-inner-icon="mdi-email"
             color="#4a90e2"
             class="mb-4"
+            :rules="[(v) => !!v || 'Vui lòng nhập email']"
+            :error-messages="errorMessage.email"
           ></v-text-field>
 
+          <!-- Password -->
           <v-text-field
             v-model="password"
             label="Mật khẩu"
             type="password"
-            required
             outlined
             rounded
             dense
             prepend-inner-icon="mdi-lock"
             color="#4a90e2"
             class="mb-2"
+            :rules="[(v) => !!v || 'Vui lòng nhập mật khẩu']"
+            :error-messages="errorMessage.password"
           ></v-text-field>
 
-          <div class="text-end mb-6">
+          <v-row class="ma-0 mb-6" align="center" justify="space-between">
+            <v-checkbox
+              v-model="rememberMe"
+              label="Ghi nhớ đăng nhập"
+              color="#4a90e2"
+              class="ma-0 pa-0"
+              hide-details
+            ></v-checkbox>
+
             <router-link to="/forgot-password" class="forgot-link">
               Quên mật khẩu?
             </router-link>
-          </div>
+          </v-row>
 
           <v-btn
             type="submit"
@@ -47,6 +72,8 @@
             block
             x-large
             elevation="4"
+            :loading="loading"
+            :disabled="loading"
           >
             Đăng nhập
           </v-btn>
@@ -57,79 +84,51 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useAuthStore } from "~/stores/auth";
 definePageMeta({
   layout: "auth",
-});
+})
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
+
 const email = ref("");
 const password = ref("");
+const router = useRouter();
 const authStore = useAuthStore();
+const loginForm = ref(null);
+const loading = ref(false);
+const rememberMe = ref(false);
+const errorMessage = ref({
+  email: "",
+  password: "",
+  general: "",
+});
 
 const handleLogin = async () => {
+  const { valid } = await loginForm.value.validate();
+  if (!valid) return;
+
+  errorMessage.value = { email: "", password: "", general: "" };
+  loading.value = true;
+
   try {
     await authStore.login({
       email: email.value,
       password: password.value,
+      rememberMe: rememberMe.value,
     });
     router.push("/");
   } catch (err) {
-    alert(
-      "Đăng nhập thất bại: " + (err.response?.data?.message || err.message)
-    );
+    const response = err.response?.data;
+    errorMessage.value = { email: "", password: "", general: "" };
+
+    if (response?.errors?.length) {
+      errorMessage.value.general = response.errors.flat().join(", ");
+    } else {
+      errorMessage.value.general = response?.message || "Đăng nhập thất bại";
+    }
+  } finally {
+    loading.value = false;
   }
 };
 </script>
-
-<style scoped>
-.login-page {
-  background: linear-gradient(135deg, #f0f4f8, #e0e6ed);
-  background-size: cover;
-}
-
-.login-card {
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  animation: fadeIn 1s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.login-title {
-  color: #4a90e2;
-}
-
-.forgot-link {
-  color: #4a90e2;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s ease;
-}
-
-.forgot-link:hover {
-  color: #357abd;
-  text-decoration: underline;
-}
-
-.login-button {
-  font-weight: bold;
-  letter-spacing: 1px;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  background: #4a90e2 !important;
-}
-
-.login-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
-}
-</style>
